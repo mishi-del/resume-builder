@@ -1,0 +1,243 @@
+/* ===== RESUME TEMPLATE STYLES ===== */
+
+/* Common Resume Styles */
+.resume-modern,
+.resume-classic,
+.resume-creative {
+    background: white;
+    padding: 40px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #333;
+}
+
+.resume-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.resume-header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    color: #1a1a1a;
+}
+
+.contact-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    font-size: 13px;
+    color: #666;
+}
+
+.resume-section {
+    margin-bottom: 25px;
+}
+
+.resume-section h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: #1a1a1a;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+.resume-item {
+    margin-bottom: 20px;
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+}
+
+.item-header h3 {
+    font-size: 16px;
+    color: #1a1a1a;
+    font-weight: 600;
+}
+
+.date {
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
+}
+
+.item-subheader {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #444;
+}
+
+.resume-item p {
+    color: #555;
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.skill-tag {
+    padding: 6px 14px;
+    background: #f0f0f0;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #444;
+}
+
+/* ===== MODERN TEMPLATE ===== */
+.resume-modern .resume-header {
+    border-bottom: 3px solid #4F46E5;
+}
+
+.resume-modern .resume-section h2 {
+    color: #4F46E5;
+    border-bottom: 2px solid #4F46E5;
+    padding-bottom: 5px;
+}
+
+.resume-modern .skill-tag {
+    background: #4F46E5;
+    color: white;
+}
+
+.resume-modern .item-header h3 {
+    color: #4F46E5;
+}
+
+/* ===== CLASSIC TEMPLATE ===== */
+.resume-classic {
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+.resume-classic .resume-header {
+    border-bottom: 2px solid #333;
+    text-align: center;
+}
+
+.resume-classic .resume-header h1 {
+    font-size: 36px;
+    font-weight: 400;
+}
+
+.resume-classic .contact-info {
+    justify-content: center;
+}
+
+.resume-classic .resume-section h2 {
+    color: #333;
+    border-bottom: 1px solid #333;
+}
+
+.resume-classic .skill-tag {
+    background: #333;
+    color: white;
+}
+
+/* ===== CREATIVE TEMPLATE ===== */
+.resume-creative {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.resume-creative .resume-header {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.resume-creative .resume-header h1 {
+    color: white;
+}
+
+.resume-creative .contact-info {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.resume-creative .resume-section h2 {
+    color: white;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.4);
+}
+
+.resume-creative .resume-item h3 {
+    color: white;
+}
+
+.resume-creative .resume-item p,
+.resume-creative .item-subheader {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.resume-creative .date {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.resume-creative .skill-tag {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ===== PREVIEW FULL PAGE ===== */
+.preview-section {
+    padding: 40px 0;
+    min-height: calc(100vh - 70px);
+}
+
+.resume-preview-full {
+    max-width: 850px;
+    margin: 0 auto;
+    background: white;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* ===== RESPONSIVE STYLES ===== */
+@media print {
+    .navbar,
+    .preview-header {
+        display: none !important;
+    }
+
+    .resume-modern,
+    .resume-classic,
+    .resume-creative {
+        box-shadow: none;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .resume-modern,
+    .resume-classic,
+    .resume-creative {
+        padding: 20px;
+    }
+
+    .resume-header h1 {
+        font-size: 24px;
+    }
+
+    .contact-info {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .item-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .item-subheader {
+        flex-direction: column;
+    }
+}

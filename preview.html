@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Preview - Resume Builder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/resume.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="dashboard.html"><h1>📄 Resume Builder</h1></a>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html" class="btn btn-secondary">Back</a>
+                <button class="btn btn-primary" id="editResumeBtn">Edit</button>
+                <button class="btn btn-primary" id="downloadPdfBtn">Download PDF</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Preview Section -->
+    <section class="preview-section">
+        <div class="container">
+            <div id="resumePreviewFull" class="resume-preview-full">
+                <!-- Resume will be rendered here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script type="module">
+        import { auth, db } from './js/firebase.js';
+        import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        // Get resume ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const resumeId = urlParams.get('id');
+
+        // Check authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'signup.html';
+                return;
+            }
+
+            if (!resumeId) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            await loadResume(user.uid, resumeId);
+        });
+
+        // Load and display resume
+        async function loadResume(userId, resumeId) {
+            try {
+                showLoading();
+                const resumeDoc = await getDoc(doc(db, 'users', userId, 'resumes', resumeId));
+                
+                if (!resumeDoc.exists()) {
+                    showToast('Resume not found', 'error');
+                    setTimeout(() => window.location.href = 'dashboard.html', 2000);
+                    return;
+                }
+
+                const resumeData = resumeDoc.data();
+                renderResume(resumeData);
+                hideLoading();
+
+                // Edit button handler
+                document.getElementById('editResumeBtn').addEventListener('click', () => {
+                    window.location.href = `resume.html?id=${resumeId}`;
+                });
+
+                // Download PDF button handler
+                document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+                    downloadPDF(resumeData);
+                });
+
+            } catch (error) {
+                console.error('Error loading resume:', error);
+                showToast('Failed to load resume', 'error');
+                hideLoading();
+            }
+        }
+
+        // Render resume based on template
+        function renderResume(data) {
+            const container = document.getElementById('resumePreviewFull');
+            const template = data.template || 'modern';
+            
+            if (template === 'modern') {
+                container.innerHTML = generateModernTemplate(data);
+            } else if (template === 'classic') {
+                container.innerHTML = generateClassicTemplate(data);
+            } else if (template === 'creative') {
+                container.innerHTML = generateCreativeTemplate(data);
+            }
+        }
+
+        // Modern Template
+        function generateModernTemplate(data) {
+            return `
+                <div class="resume-modern">
+                    <div class="resume-header">
+                        <h1>${data.fullName || 'Your Name'}</h1>
+                        <div class="contact-info">
+                            ${data.email ? `<span>📧 ${data.email}</span>` : ''}
+                            ${data.phone ? `<span>📱 ${data.phone}</span>` : ''}
+                            ${data.location ? `<span>📍 ${data.location}</span>` : ''}
+                            ${data.linkedin ? `<span>🔗 ${data.linkedin}</span>` : ''}
+                        </div>
+                    </div>
+
+                    ${data.summary ? `
+                        <div class="resume-section">
+                            <h2>Professional Summary</h2>
+                            <p>${data.summary}</p>
+                        </div>
+                    ` : ''}
+
+                    ${data.experience && data.experience.length > 0 ? `
+                        <div class="resume-section">
+                            <h2>Work Experience</h2>
+                            ${data.experience.map(exp => `
+                                <div class="resume-item">
+                                    <div class="item-header">
+                                        <h3>${exp.position}</h3>
+                                        <span class="date">${exp.startDate} - ${exp.endDate || 'Present'}</span>
+                                    </div>
+                                    <div class="item-subheader">
+                                        <strong>${exp.company}</strong>
+                                        ${exp.location ? `<span>${exp.location}</span>` : ''}
+                                    </div>
+                                    ${exp.description ? `<p>${exp.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${data.education && data.education.length > 0 ? `
+                        <div class="resume-section">
+                            <h2>Education</h2>
+                            ${data.education.map(edu => `
+                                <div class="resume-item">
+                                    <div class="item-header">
+                                        <h3>${edu.degree}</h3>
+                                        <span class="date">${edu.startDate} - ${edu.endDate || 'Present'}</span>
+                                    </div>
+                                    <div class="item-subheader">
+                                        <strong>${edu.institution}</strong>
+                                        ${edu.location ? `<span>${edu.location}</span>` : ''}
+                                    </div>
+                                    ${edu.gpa ? `<p>GPA: ${edu.gpa}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${data.skills && data.skills.length > 0 ? `
+                        <div class="resume-section">
+                            <h2>Skills</h2>
+                            <div class="skills-grid">
+                                ${data.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${data.projects && data.projects.length > 0 ? `
+                        <div class="resume-section">
+                            <h2>Projects</h2>
+                            ${data.projects.map(proj => `
+                                <div class="resume-item">
+                                    <h3>${proj.name}</h3>
+                                    ${proj.link ? `<a href="${proj.link}" target="_blank">${proj.link}</a>` : ''}
+                                    ${proj.description ? `<p>${proj.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${data.languages && data.languages.length > 0 ? `
+                        <div class="resume-section">
+                            <h2>Languages</h2>
+                            <div class="skills-grid">
+                                ${data.languages.map(lang => `<span class="skill-tag">${lang}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Classic Template (similar structure with different styling)
+        function generateClassicTemplate(data) {
+            return generateModernTemplate(data).replace('resume-modern', 'resume-classic');
+        }
+
+        // Creative Template (similar structure with different styling)
+        function generateCreativeTemplate(data) {
+            return generateModernTemplate(data).replace('resume-modern', 'resume-creative');
+        }
+
+        // Download as PDF
+        function downloadPDF(data) {
+            const element = document.getElementById('resumePreviewFull');
+            const opt = {
+                margin: 10,
+                filename: `${data.resumeTitle || 'resume'}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+            showToast('Downloading PDF...', 'success');
+        }
+
+        // Utility functions
+        function showLoading() {
+            document.getElementById('loadingSpinner').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingSpinner').style.display = 'none';
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
